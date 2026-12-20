@@ -14,10 +14,10 @@
 
 ## 3. UI: same-origin API and static export
 
-- [ ] 3.1 In `ui/kouign-amann-ui/app/lib/api.ts`, set `API_BASE_URL` from `process.env.NEXT_PUBLIC_API_BASE_URL ?? ''` and add an `apiUrl(path)` helper that prefixes `/api`. Route `getJson`, `pictureUrl` and `thumbnailUrl` through it, and verify `yarn lint` passes
-- [ ] 3.2 Replace the local `API_BASE_URL` constant and the raw fetch URLs in `app/page.tsx` (`/picture-list`, `/picture`, `/directories`) with `apiUrl(...)`, and verify `grep -rn "localhost:8000" app` returns nothing
-- [ ] 3.3 Move `app/heaps/[heapId]/page.tsx` to `app/heaps/view/page.tsx`, reading `id` via `useSearchParams()` inside a `<Suspense>` boundary and showing an error state when `id` is missing. Update the links in `app/heaps/page.tsx` to `/heaps/view/?id=<encoded id>`, and verify in `yarn dev` (with `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000` and the server running) that clicking a heap opens its detail page
-- [ ] 3.4 Set `output: 'export'` and `trailingSlash: true` in `next.config.ts`, and verify `yarn build` produces `out/index.html`, `out/heaps/index.html`, `out/heaps/view/index.html` and `out/404.html`
+- [x] 3.1 In `ui/kouign-amann-ui/app/lib/api.ts`, set `API_BASE_URL` from `process.env.NEXT_PUBLIC_API_BASE_URL ?? ''` and add an `apiUrl(path)` helper that prefixes `/api`. Route `getJson`, `pictureUrl` and `thumbnailUrl` through it, and verify `yarn lint` passes
+- [x] 3.2 Replace the local `API_BASE_URL` constant and the raw fetch URLs in `app/page.tsx` (`/picture-list`, `/picture`, `/directories`) with `apiUrl(...)`, and verify `grep -rn "localhost:8000" app` returns nothing
+- [x] 3.3 Move `app/heaps/[heapId]/page.tsx` to `app/heaps/view/page.tsx`, reading `id` via `useSearchParams()` inside a `<Suspense>` boundary and showing an error state when `id` is missing. Update the links in `app/heaps/page.tsx` to `/heaps/view/?id=<encoded id>`, and verify in `yarn dev` (with `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000` and the server running) that clicking a heap opens its detail page
+- [x] 3.4 Set `output: 'export'` and `trailingSlash: true` in `next.config.ts`, and verify `yarn build` produces `out/index.html`, `out/heaps/index.html`, `out/heaps/view/index.html` and `out/404.html`
 - [ ] 3.5 Document `NEXT_PUBLIC_API_BASE_URL` for dev in `ui/kouign-amann-ui/README.md` and verify the documented `yarn dev` command works as written
 
 ## 4. Build target and kouign-amann-ui command

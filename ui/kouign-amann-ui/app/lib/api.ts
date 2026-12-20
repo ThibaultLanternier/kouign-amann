@@ -1,4 +1,8 @@
-export const API_BASE_URL = 'http://localhost:8000';
+// Empty by default: the API is called on the same origin that served the UI.
+// Set NEXT_PUBLIC_API_BASE_URL (e.g. http://localhost:8000) to target another server in dev.
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? '';
+
+export const apiUrl = (path: string): string => `${API_BASE_URL}/api${path}`;
 
 export interface HeapInfo {
   heap_id: string;
@@ -26,7 +30,7 @@ const HEAP_TYPE_LABELS: Record<string, string> = {
 };
 
 const getJson = async <T>(path: string): Promise<T> => {
-  const response = await fetch(`${API_BASE_URL}${path}`);
+  const response = await fetch(apiUrl(path));
 
   if (!response.ok) {
     throw new Error(`Failed to fetch ${path}: ${response.statusText}`);
@@ -46,10 +50,10 @@ export const fetchHeapPictureHashes = async (heapId: string): Promise<string[]> 
 };
 
 export const pictureUrl = (hash: string): string =>
-  `${API_BASE_URL}/picture/${encodeURIComponent(hash)}`;
+  apiUrl(`/picture/${encodeURIComponent(hash)}`);
 
 export const thumbnailUrl = (hash: string, size = 400): string =>
-  `${API_BASE_URL}/picture/${encodeURIComponent(hash)}/thumbnail?size=${size}`;
+  apiUrl(`/picture/${encodeURIComponent(hash)}/thumbnail?size=${size}`);
 
 export const heapTypeLabel = (heapType: string): string =>
   HEAP_TYPE_LABELS[heapType] ?? heapType;

@@ -115,7 +115,7 @@ function HeapCard({ heap }: { heap: HeapDescription }) {
         </p>
 
         <Link
-          href={`/heaps/${heap.heap_id}`}
+          href={`/heaps/view/?id=${encodeURIComponent(heap.heap_id)}`}
           className="mt-auto inline-flex h-10 items-center justify-center rounded-lg bg-blue-600 px-4 text-sm font-medium text-white hover:bg-blue-700 transition-colors"
         >
           Voir le détail

@@ -1,8 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-
-const API_BASE_URL = 'http://localhost:8000';
+import { apiUrl } from '@/app/lib/api';
 
 interface ListPictureJobResult {
   status: string;
@@ -30,7 +29,7 @@ export default function Home() {
     const pollInterval = 1000;
 
     for (let i = 0; i < maxAttempts; i++) {
-      const response = await fetch(`${API_BASE_URL}/picture-list/${pictureListId}`);
+      const response = await fetch(apiUrl(`/picture-list/${pictureListId}`));
 
       if (!response.ok) {
         throw new Error(`Failed to fetch picture list: ${response.statusText}`);
@@ -53,7 +52,7 @@ export default function Home() {
   };
 
   const backupPicture = async (path: string): Promise<string> => {
-    const response = await fetch(`${API_BASE_URL}/picture`, {
+    const response = await fetch(apiUrl('/picture'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -71,7 +70,7 @@ export default function Home() {
 
   const fetchDirectories = async (path: string): Promise<string[]> => {
     try {
-      const response = await fetch(`${API_BASE_URL}/directories`, {
+      const response = await fetch(apiUrl('/directories'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -176,7 +175,7 @@ export default function Home() {
 
     try {
       // Step 1: Create picture list job
-      const listResponse = await fetch(`${API_BASE_URL}/picture-list`, {
+      const listResponse = await fetch(apiUrl('/picture-list'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
