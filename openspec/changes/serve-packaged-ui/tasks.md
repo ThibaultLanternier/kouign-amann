@@ -28,10 +28,10 @@
 
 ## 5. Binaries and installers
 
-- [ ] 5.1 Add the `publish-ui-linux` and `publish-ui-macos` targets (depending on `build-ui`, `test-unit` and `style-check`; `--add-data` for `ui_dist`, using an absolute path with `--specpath spec`; uvicorn hidden imports). Verify `make publish-ui-linux` produces `dist/kouign-amann-ui-linux-<semver>`
-- [ ] 5.2 Smoke-test the frozen binary from a directory outside the repo: run it, then check that `curl http://127.0.0.1:8000/api/health` returns `{"status":"ok"}` and that `curl http://127.0.0.1:8000/` returns the UI HTML
-- [ ] 5.3 Update `package-deb` and `package-macos` to also install `kouign-amann-ui`, and update the description in `packages/debian/control-template`. Verify with `dpkg-deb -c ../packages/debian/kouign-amann.deb` that the listing contains both `usr/local/bin/kouign-amann` and `usr/local/bin/kouign-amann-ui`
-- [ ] 5.4 Document the new make targets, the `/api` prefix, the `kouign-amann-ui` command and its `--host`/`--port` flags, and the Node/yarn build requirement in `CLAUDE.md` (and the README if relevant). Verify the documented commands match the Makefile
+- [x] 5.1 Add the `publish-ui-linux` and `publish-ui-macos` targets (depending on `build-ui`, `test-unit` and `style-check`; `--add-data` for `ui_dist`, using an absolute path with `--specpath spec`; uvicorn hidden imports). Verify `make publish-ui-linux` produces `dist/kouign-amann-ui-linux-<semver>`
+- [x] 5.2 Smoke-test the frozen binary from a directory outside the repo: run it, then check that `curl http://127.0.0.1:8000/api/health` returns `{"status":"ok"}` and that `curl http://127.0.0.1:8000/` returns the UI HTML
+- [x] 5.3 Update `package-deb` and `package-macos` to also install `kouign-amann-ui`, and update the description in `packages/debian/control-template`. Verify with `dpkg-deb -c ../packages/debian/kouign-amann.deb` that the listing contains both `usr/local/bin/kouign-amann` and `usr/local/bin/kouign-amann-ui`
+- [x] 5.4 Document the new make targets, the `/api` prefix, the `kouign-amann-ui` command and its `--host`/`--port` flags, and the Node/yarn build requirement in `CLAUDE.md` (and the README if relevant). Verify the documented commands match the Makefile
 
 ## 6. Integration check
 

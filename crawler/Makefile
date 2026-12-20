@@ -8,6 +8,14 @@ APP_VERSION=3.3.1
 UI_SRC_DIR = ../ui/kouign-amann-ui
 UI_DIST_DIR = ui_dist
 
+# uvicorn loads its implementations from strings, PyInstaller can't detect them
+UVICORN_HIDDEN_IMPORTS = \
+	--hidden-import uvicorn.logging \
+	--hidden-import uvicorn.loops.auto \
+	--hidden-import uvicorn.protocols.http.auto \
+	--hidden-import uvicorn.protocols.websockets.auto \
+	--hidden-import uvicorn.lifespan.on
+
 ifeq ($(GIT_BRANCH), develop)
 	SEMVER_APP=$(APP_VERSION)-beta.$(GIT_HASH)
 else ifeq ($(GIT_BRANCH), master)
@@ -50,11 +58,21 @@ test-integration:
 publish-linux: test-unit style-check
 	pyinstaller --name kouign-amann-linux-$(SEMVER_APP) -F --clean ./kouign-amann.py
 
+publish-ui-linux: build-ui test-unit style-check
+	pyinstaller --name kouign-amann-ui-linux-$(SEMVER_APP) -F --clean \
+		--add-data "$(CURDIR)/$(UI_DIST_DIR):$(UI_DIST_DIR)" \
+		$(UVICORN_HIDDEN_IMPORTS) ./kouign-amann-ui.py
+
 publish-windows: test-unit
 	pyinstaller --windowed -F --clean ./kouign-amann.py
 
 publish-macos: test-unit style-check
 	pyinstaller --specpath spec --console --name kouign-amann-macos-$(SEMVER_APP) -F --clean ./kouign-amann.py
+
+publish-ui-macos: build-ui test-unit style-check
+	pyinstaller --specpath spec --console --name kouign-amann-ui-macos-$(SEMVER_APP) -F --clean \
+		--add-data "$(CURDIR)/$(UI_DIST_DIR):$(UI_DIST_DIR)" \
+		$(UVICORN_HIDDEN_IMPORTS) ./kouign-amann-ui.py
 
 package-deb:
 	mkdir -p ../packages/debian/kouign-amann/usr/local/bin
@@ -62,12 +80,14 @@ package-deb:
 	cp ../packages/debian/control-template ../packages/debian/kouign-amann/DEBIAN/control
 	sed -i 's/SEMVER/$(SEMVER_APP)/g' ../packages/debian/kouign-amann/DEBIAN/control
 	cp dist/kouign-amann-linux-$(SEMVER_APP) ../packages/debian/kouign-amann/usr/local/bin/kouign-amann
+	cp dist/kouign-amann-ui-linux-$(SEMVER_APP) ../packages/debian/kouign-amann/usr/local/bin/kouign-amann-ui
 	dpkg-deb --build ../packages/debian/kouign-amann
 
 package-macos:
 	# Warning: need to have homebrew installed otherwise /opt/homebrew/bin won't be in path
 	mkdir -p ../packages/macos/kouign-amann
 	cp dist/kouign-amann-macos-$(SEMVER_APP) ../packages/macos/kouign-amann/kouign-amann
+	cp dist/kouign-amann-ui-macos-$(SEMVER_APP) ../packages/macos/kouign-amann/kouign-amann-ui
 	pkgbuild --root ../packages/macos/kouign-amann --identifier com.kouign-amann --version $(SEMVER_APP) --install-location /opt/homebrew/bin ../packages/macos/kouign-amann.pkg
 
 clean:

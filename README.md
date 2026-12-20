@@ -47,6 +47,25 @@ In order to make it easier you can rename each of this folder with a more user-f
 
 You can force split a group if you want in order to do that rename the picture that will start the splitted group with `-x`at the end e.g. `1365710422-b5a4a5696a29669e.jpg` -> `1365710422-b5a4a5696a29669e-x.jpg` then re-launch the `group` command
 
+## Browse your pictures in the web UI
+
+The packages also install `kouign-amann-ui`, which starts a local web server with a UI to browse your backed-up pictures:
+
+```
+$ kouign-amann-ui
+... Kouign-Amann UI available at http://127.0.0.1:8000/
+```
+
+Then open http://127.0.0.1:8000/ in your browser.
+
+By default the server only listens on your own machine. Use `--host` and `--port` to change that, e.g. to reach it from another device on your network:
+
+```
+$ kouign-amann-ui --host 0.0.0.0 --port 9000
+```
+
+> Warning: the server has no authentication. Anyone who can reach it can browse your pictures and list your folders.
+
 ## Installation
 
 ### Linux (Debian)
