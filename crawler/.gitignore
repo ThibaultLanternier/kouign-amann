@@ -4,3 +4,6 @@ config.ini
 build
 dist
 .venv
+
+# Web UI build copied by `make build-ui`
+ui_dist/

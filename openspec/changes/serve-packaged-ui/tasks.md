@@ -8,9 +8,9 @@
 
 ## 2. Serve the UI bundle from the server
 
-- [ ] 2.1 Implement `resolve_ui_dir()` (frozen `sys._MEIPASS/ui_dist`, then `crawler/ui_dist`, else `None`, logging API-only mode) and mount `StaticFiles(directory=ui_dir, html=True)` at `/` after the router in `create_app`. Verify with `python server.py`: `/api/health` answers when no `ui_dist` exists
-- [ ] 2.2 Extend `test_server.py` using a temporary dir containing `index.html`, `heaps/index.html` and `_next/app.js`: `GET /` returns the index, `GET /heaps/` returns the heaps page, the JS file comes back with a JavaScript content type, `GET /api/health` still returns the API payload, and `GET /` with `create_app(None)` returns 404. Verify with `make test-unit`
-- [ ] 2.3 Add `ui_dist/` to `crawler/.gitignore` and verify `git check-ignore crawler/ui_dist/index.html` matches
+- [x] 2.1 Implement `resolve_ui_dir()` (frozen `sys._MEIPASS/ui_dist`, then `crawler/ui_dist`, else `None`, logging API-only mode) and mount `StaticFiles(directory=ui_dir, html=True)` at `/` after the router in `create_app`. Verify with `python server.py`: `/api/health` answers when no `ui_dist` exists
+- [x] 2.2 Extend `test_server.py` using a temporary dir containing `index.html`, `heaps/index.html` and `_next/app.js`: `GET /` returns the index, `GET /heaps/` returns the heaps page, the JS file comes back with a JavaScript content type, `GET /api/health` still returns the API payload, and `GET /` with `create_app(None)` returns 404. Verify with `make test-unit`
+- [x] 2.3 Add `ui_dist/` to `crawler/.gitignore` and verify `git check-ignore crawler/ui_dist/index.html` matches
 
 ## 3. UI: same-origin API and static export
 

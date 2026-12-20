@@ -6,11 +6,13 @@ from math import pi
 from os import path
 from pathlib import Path
 import random
+import sys
 from uuid import uuid4
 
 from fastapi import APIRouter, BackgroundTasks, FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from app.tools.config_file import ConfigFileManager
@@ -422,8 +424,35 @@ async def health_check() -> dict:
     return {"status": "ok"}
 
 
-def create_app() -> FastAPI:
-    """Build the FastAPI application exposing the REST API under /api"""
+UI_DIST_DIRNAME = "ui_dist"
+
+
+def resolve_ui_dir() -> Path | None:
+    """Locate the packaged web UI, if any.
+
+    Looks in the PyInstaller extraction directory when running frozen,
+    then next to this file (after `make build-ui`).
+    """
+    candidates: list[Path] = []
+
+    if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+        candidates.append(Path(sys._MEIPASS) / UI_DIST_DIRNAME)
+
+    candidates.append(Path(__file__).resolve().parent / UI_DIST_DIRNAME)
+
+    for candidate in candidates:
+        if candidate.is_dir():
+            return candidate
+
+    return None
+
+
+def create_app(ui_dir: Path | None = None) -> FastAPI:
+    """Build the FastAPI application.
+
+    The REST API is served under /api. When ui_dir points to an existing
+    directory, the static web UI it contains is served from /.
+    """
     application = FastAPI(
         title="Kouign-Amann API",
         description="API for backup and picture management",
@@ -442,10 +471,17 @@ def create_app() -> FastAPI:
 
     application.include_router(router)
 
+    # Mounted last so that /api routes always take precedence over UI files
+    if ui_dir is not None and ui_dir.is_dir():
+        logger.info(f"Serving web UI from {ui_dir}")
+        application.mount("/", StaticFiles(directory=ui_dir, html=True), name="ui")
+    else:
+        logger.info("No web UI build found, running API only")
+
     return application
 
 
-app = create_app()
+app = create_app(ui_dir=resolve_ui_dir())
 
 
 if __name__ == "__main__":
