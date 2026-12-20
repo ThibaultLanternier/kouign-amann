@@ -2,9 +2,9 @@
 
 ## 1. API under /api with an app factory (server)
 
-- [ ] 1.1 Add `httpx` to `[dev-packages]` in `crawler/Pipfile` and verify `pipenv run python -c "import httpx"` succeeds
-- [ ] 1.2 Move every endpoint of `crawler/server.py` onto `APIRouter(prefix="/api")` and introduce `create_app(ui_dir)` that adds CORS and includes the router. Keep `app = create_app(...)` at module level, and verify `python -c "import server"` works from `crawler/`
-- [ ] 1.3 Add `crawler/tests/test_server.py` with `TestClient(create_app(None))` cases: `GET /api/health` returns `{"status": "ok"}`, `GET /health` does not return the health payload, and a CORS preflight from `http://localhost:3000` on `/api/heaps` is allowed. Verify with `make test-unit`
+- [x] 1.1 Add `httpx` to `[dev-packages]` in `crawler/Pipfile` and verify `pipenv run python -c "import httpx"` succeeds
+- [x] 1.2 Move every endpoint of `crawler/server.py` onto `APIRouter(prefix="/api")` and introduce `create_app(ui_dir)` that adds CORS and includes the router. Keep `app = create_app(...)` at module level, and verify `python -c "import server"` works from `crawler/`
+- [x] 1.3 Add `crawler/tests/test_server.py` with `TestClient(create_app(None))` cases: `GET /api/health` returns `{"status": "ok"}`, `GET /health` does not return the health payload, and a CORS preflight from `http://localhost:3000` on `/api/heaps` is allowed. Verify with `make test-unit`
 
 ## 2. Serve the UI bundle from the server
 
