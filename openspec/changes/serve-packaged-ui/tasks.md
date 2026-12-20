@@ -18,13 +18,13 @@
 - [x] 3.2 Replace the local `API_BASE_URL` constant and the raw fetch URLs in `app/page.tsx` (`/picture-list`, `/picture`, `/directories`) with `apiUrl(...)`, and verify `grep -rn "localhost:8000" app` returns nothing
 - [x] 3.3 Move `app/heaps/[heapId]/page.tsx` to `app/heaps/view/page.tsx`, reading `id` via `useSearchParams()` inside a `<Suspense>` boundary and showing an error state when `id` is missing. Update the links in `app/heaps/page.tsx` to `/heaps/view/?id=<encoded id>`, and verify in `yarn dev` (with `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000` and the server running) that clicking a heap opens its detail page
 - [x] 3.4 Set `output: 'export'` and `trailingSlash: true` in `next.config.ts`, and verify `yarn build` produces `out/index.html`, `out/heaps/index.html`, `out/heaps/view/index.html` and `out/404.html`
-- [ ] 3.5 Document `NEXT_PUBLIC_API_BASE_URL` for dev in `ui/kouign-amann-ui/README.md` and verify the documented `yarn dev` command works as written
+- [x] 3.5 Document `NEXT_PUBLIC_API_BASE_URL` for dev in `ui/kouign-amann-ui/README.md` and verify the documented `yarn dev` command works as written
 
 ## 4. Build target and kouign-amann-ui command
 
-- [ ] 4.1 Add the `build-ui` target to `crawler/Makefile` (unset `NEXT_PUBLIC_API_BASE_URL`, `yarn install --frozen-lockfile`, `yarn build`, replace `ui_dist/` with `out/`). Verify `make build-ui` creates `crawler/ui_dist/index.html`, and that `python server.py` then serves the UI at `http://localhost:8000/` with working heaps pages calling `/api/...`
-- [ ] 4.2 Create `crawler/kouign-amann-ui.py` (click: `--host` defaulting to `127.0.0.1`, `--port` as `IntRange(1, 65535)` defaulting to `8000`, logs the URL, runs `uvicorn.run(app, ...)` without reload). Verify `python kouign-amann-ui.py --port 9000` logs `http://127.0.0.1:9000/` and serves the UI, and that `--port notanumber` exits non-zero with a usage error
-- [ ] 4.3 Add a click `CliRunner` test that checks the invalid `--port` value exits non-zero without starting uvicorn (patch `uvicorn.run`), and that the defaults pass `127.0.0.1`/`8000`. Verify with `make test-unit`
+- [x] 4.1 Add the `build-ui` target to `crawler/Makefile` (unset `NEXT_PUBLIC_API_BASE_URL`, `yarn install --immutable`, `yarn build`, replace `ui_dist/` with `out/`). Verify `make build-ui` creates `crawler/ui_dist/index.html`, and that `python server.py` then serves the UI at `http://localhost:8000/` with working heaps pages calling `/api/...`
+- [x] 4.2 Create `crawler/kouign-amann-ui.py` (click: `--host` defaulting to `127.0.0.1`, `--port` as `IntRange(1, 65535)` defaulting to `8000`, logs the URL, runs `uvicorn.run(app, ...)` without reload). Verify `python kouign-amann-ui.py --port 9000` logs `http://127.0.0.1:9000/` and serves the UI, and that `--port notanumber` exits non-zero with a usage error
+- [x] 4.3 Add a click `CliRunner` test that checks the invalid `--port` value exits non-zero without starting uvicorn (patch `uvicorn.run`), and that the defaults pass `127.0.0.1`/`8000`. Verify with `make test-unit`
 
 ## 5. Binaries and installers
 

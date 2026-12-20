@@ -5,6 +5,9 @@ GIT_BRANCH = $(shell git rev-parse --symbolic-full-name --abbrev-ref HEAD)
 
 APP_VERSION=3.3.1
 
+UI_SRC_DIR = ../ui/kouign-amann-ui
+UI_DIST_DIR = ui_dist
+
 ifeq ($(GIT_BRANCH), develop)
 	SEMVER_APP=$(APP_VERSION)-beta.$(GIT_HASH)
 else ifeq ($(GIT_BRANCH), master)
@@ -32,6 +35,14 @@ style-check:
 
 test-unit:
 	python -m unittest discover tests -v
+
+# Build the web UI as a static export and copy it where server.py serves it from.
+# NEXT_PUBLIC_API_BASE_URL is unset so the bundle calls the API on its own origin.
+build-ui:
+	cd $(UI_SRC_DIR) && env -u NEXT_PUBLIC_API_BASE_URL yarn install --immutable
+	cd $(UI_SRC_DIR) && env -u NEXT_PUBLIC_API_BASE_URL yarn build
+	rm -rf $(UI_DIST_DIR)
+	cp -r $(UI_SRC_DIR)/out $(UI_DIST_DIR)
 
 test-integration:
 	python -m unittest discover integration-tests -v
