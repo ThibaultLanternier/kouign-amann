@@ -3,7 +3,7 @@ include test.env
 GIT_HASH = $(shell git rev-parse --short HEAD)
 GIT_BRANCH = $(shell git rev-parse --symbolic-full-name --abbrev-ref HEAD)
 
-APP_VERSION=3.3.1
+APP_VERSION=4.0.0
 
 UI_SRC_DIR = ../ui/kouign-amann-ui
 UI_DIST_DIR = ui_dist
