@@ -6,11 +6,13 @@ from math import pi
 from os import path
 from pathlib import Path
 import random
+import sys
 from uuid import uuid4
 
-from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Request, Response
+from fastapi import APIRouter, BackgroundTasks, FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from app.tools.config_file import ConfigFileManager
@@ -61,22 +63,9 @@ async def lifespan(app: FastAPI):
     logger.info("Shutting down application...")
 
 
-# Create FastAPI app
-app = FastAPI(
-    title="Kouign-Amann API",
-    description="API for backup and picture management",
-    version="1.0.0",
-    lifespan=lifespan,
-)
-
-# Configure CORS
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# All REST endpoints live under /api, leaving / free for the web UI
+API_PREFIX = "/api"
+router = APIRouter(prefix=API_PREFIX)
 
 # Pydantic models for request/response
 class ListPicturesRequest(BaseModel):
@@ -135,7 +124,7 @@ class HeapPicturesResponse(BaseModel):
     heap_id: str
     picture_hashes: list[str]
 
-@app.post("/picture-list", response_model=ListPictureAsyncResponse)
+@router.post("/picture-list", response_model=ListPictureAsyncResponse)
 async def create_list_pictures(
     request_body: ListPicturesRequest,
     background_tasks: BackgroundTasks,
@@ -190,7 +179,7 @@ async def create_list_pictures(
         )
 
 
-@app.get("/picture-list/{picture_list_id}")
+@router.get("/picture-list/{picture_list_id}")
 async def get_list_pictures(picture_list_id: str, request: Request) -> ListPictureJobResult:
     """
     Get the result of an async list pictures job.
@@ -215,7 +204,7 @@ async def get_list_pictures(picture_list_id: str, request: Request) -> ListPictu
             detail=f"Internal server error: {str(e)}"
         )
 
-@app.post("/picture")
+@router.post("/picture")
 async def backup_picture(request_body: PictureBackupRequest, request: Request, response: Response) -> PictureBackupResponse:
     try:
         target_picture_path = Path(request_body.path)
@@ -244,7 +233,7 @@ async def backup_picture(request_body: PictureBackupRequest, request: Request, r
             detail=f"Internal server error: {str(e)}"
         )
 
-@app.get("/picture/{picture_hash}", response_class=Response)
+@router.get("/picture/{picture_hash}", response_class=Response)
 async def get_picture(picture_hash: str, request: Request) -> Response:
     try:
         backup_use_case: BackupUseCase = request.app.state.backup_use_case
@@ -265,7 +254,7 @@ async def get_picture(picture_hash: str, request: Request) -> Response:
             detail=f"Internal server error: {str(e)}"
         )
 
-@app.get("/picture/{picture_hash}/thumbnail", response_class=Response)
+@router.get("/picture/{picture_hash}/thumbnail", response_class=Response)
 def get_picture_thumbnail(
     picture_hash: str,
     request: Request,
@@ -300,7 +289,7 @@ def get_picture_thumbnail(
             detail=f"Internal server error: {str(e)}"
         )
 
-@app.get("/heaps")
+@router.get("/heaps")
 async def list_picture_heaps(request: Request) -> list[HeapDescription]:
     """List all picture heaps in the backup"""
     try:
@@ -340,7 +329,7 @@ async def list_picture_heaps(request: Request) -> list[HeapDescription]:
             detail=f"Internal server error: {str(e)}"
         )
 
-@app.get("/heap/{heap_id}/info")
+@router.get("/heap/{heap_id}/info")
 async def get_heap_info(heap_id: str, request: Request) -> HeapInfo:
     """Get information about a picture heap"""
     try:
@@ -373,7 +362,7 @@ async def get_heap_info(heap_id: str, request: Request) -> HeapInfo:
             detail=f"Internal server error: {str(e)}"
         )
 
-@app.get("/heap/{heap_id}/pictures")
+@router.get("/heap/{heap_id}/pictures")
 async def get_heap_pictures(heap_id: str, request: Request) -> HeapPicturesResponse:
     """List the hashes of all pictures contained in a heap"""
     try:
@@ -401,7 +390,7 @@ async def get_heap_pictures(heap_id: str, request: Request) -> HeapPicturesRespo
             detail=f"Internal server error: {str(e)}"
         )
 
-@app.post("/directories")
+@router.post("/directories")
 async def list_directories(request: DirectoryListRequest) -> DirectoryListResponse:
     """List all directories in the given path"""
     try:
@@ -429,10 +418,70 @@ async def list_directories(request: DirectoryListRequest) -> DirectoryListRespon
             detail=f"Internal server error: {str(e)}"
         )
 
-@app.get("/health")
+@router.get("/health")
 async def health_check() -> dict:
     """Health check endpoint"""
     return {"status": "ok"}
+
+
+UI_DIST_DIRNAME = "ui_dist"
+
+
+def resolve_ui_dir() -> Path | None:
+    """Locate the packaged web UI, if any.
+
+    Looks in the PyInstaller extraction directory when running frozen,
+    then next to this file (after `make build-ui`).
+    """
+    candidates: list[Path] = []
+
+    if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+        candidates.append(Path(sys._MEIPASS) / UI_DIST_DIRNAME)
+
+    candidates.append(Path(__file__).resolve().parent / UI_DIST_DIRNAME)
+
+    for candidate in candidates:
+        if candidate.is_dir():
+            return candidate
+
+    return None
+
+
+def create_app(ui_dir: Path | None = None) -> FastAPI:
+    """Build the FastAPI application.
+
+    The REST API is served under /api. When ui_dir points to an existing
+    directory, the static web UI it contains is served from /.
+    """
+    application = FastAPI(
+        title="Kouign-Amann API",
+        description="API for backup and picture management",
+        version="1.0.0",
+        lifespan=lifespan,
+    )
+
+    # Allow the UI dev server (yarn dev) to call the API
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=["http://localhost:3000"],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    application.include_router(router)
+
+    # Mounted last so that /api routes always take precedence over UI files
+    if ui_dir is not None and ui_dir.is_dir():
+        logger.info(f"Serving web UI from {ui_dir}")
+        application.mount("/", StaticFiles(directory=ui_dir, html=True), name="ui")
+    else:
+        logger.info("No web UI build found, running API only")
+
+    return application
+
+
+app = create_app(ui_dir=resolve_ui_dir())
 
 
 if __name__ == "__main__":

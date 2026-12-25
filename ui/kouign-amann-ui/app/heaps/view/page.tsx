@@ -2,9 +2,9 @@
 
 /* eslint-disable @next/next/no-img-element */
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import PictureLightbox from '@/app/components/PictureLightbox';
 import {
   HeapInfo,
@@ -15,8 +15,18 @@ import {
   thumbnailUrl,
 } from '@/app/lib/api';
 
+// The heap id is passed as a query parameter (/heaps/view/?id=<heapId>) so the
+// page can be statically exported and served by the Python server.
 export default function HeapDetailPage() {
-  const { heapId } = useParams<{ heapId: string }>();
+  return (
+    <Suspense fallback={<p className="px-6 py-10 text-zinc-600 dark:text-zinc-400">Chargement...</p>}>
+      <HeapDetail />
+    </Suspense>
+  );
+}
+
+function HeapDetail() {
+  const heapId = useSearchParams().get('id');
   const [heapInfo, setHeapInfo] = useState<HeapInfo | null>(null);
   const [pictureHashes, setPictureHashes] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -24,6 +34,10 @@ export default function HeapDetailPage() {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
   useEffect(() => {
+    if (!heapId) {
+      return;
+    }
+
     Promise.all([fetchHeapInfo(heapId), fetchHeapPictureHashes(heapId)])
       .then(([info, hashes]) => {
         setHeapInfo(info);
@@ -43,7 +57,13 @@ export default function HeapDetailPage() {
           ← Retour aux tas de photos
         </Link>
 
-        {isLoading && (
+        {!heapId && (
+          <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+            <p className="text-red-700 dark:text-red-400 text-sm">Aucun tas de photos sélectionné</p>
+          </div>
+        )}
+
+        {heapId && isLoading && (
           <p className="text-zinc-600 dark:text-zinc-400">Chargement...</p>
         )}
 
