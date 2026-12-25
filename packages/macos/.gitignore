@@ -1,2 +1,3 @@
-kouign-amann/**/*
-kouign-amann.pkg
+# Staging folder and installers made by build-pkg.sh
+build/
+*.pkg

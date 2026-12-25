@@ -1,0 +1,22 @@
+#!/bin/sh
+# Runs after the macOS package is installed.
+#
+# Packages before the signed build copied the commands into /opt/homebrew/bin,
+# which usually comes before /usr/local/bin in PATH. Remove those old copies
+# so the shell finds the new ones. Only regular files are removed: Homebrew
+# installs its commands as symlinks, and those are left alone.
+#
+# Installer passes the target volume as $3 ("/" for the startup disk).
+# This script never fails the installation.
+
+target="${3:-/}"
+target="${target%/}"
+
+for name in kouign-amann kouign-amann-ui; do
+    old="$target/opt/homebrew/bin/$name"
+    if [ -f "$old" ] && [ ! -L "$old" ]; then
+        rm -f "$old" && echo "kouign-amann: removed old $old"
+    fi
+done
+
+exit 0

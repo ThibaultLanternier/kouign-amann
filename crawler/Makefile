@@ -8,6 +8,8 @@ APP_VERSION=4.0.0
 UI_SRC_DIR = ../ui/kouign-amann-ui
 UI_DIST_DIR = ui_dist
 
+MACOS_PKG_DIR = ../packages/macos
+
 # uvicorn loads its implementations from strings, PyInstaller can't detect them
 UVICORN_HIDDEN_IMPORTS = \
 	--hidden-import uvicorn.logging \
@@ -66,13 +68,12 @@ publish-ui-linux: build-ui test-unit style-check
 publish-windows: test-unit
 	pyinstaller --windowed -F --clean ./kouign-amann.py
 
-publish-macos: test-unit style-check
-	pyinstaller --specpath spec --console --name kouign-amann-macos-$(SEMVER_APP) -F --clean ./kouign-amann.py
-
-publish-ui-macos: build-ui test-unit style-check
-	pyinstaller --specpath spec --console --name kouign-amann-ui-macos-$(SEMVER_APP) -F --clean \
-		--add-data "$(CURDIR)/$(UI_DIST_DIR):$(UI_DIST_DIR)" \
-		$(UVICORN_HIDDEN_IMPORTS) ./kouign-amann-ui.py
+# Builds one onedir bundle holding both commands:
+# dist/kouign-amann-macos-<semver>/{kouign-amann,kouign-amann-ui,_internal/}
+# Unsigned: `make package-macos` signs a copy of it.
+publish-macos: build-ui test-unit style-check
+	rm -rf dist/kouign-amann-macos-$(SEMVER_APP)
+	KA_SEMVER=$(SEMVER_APP) pyinstaller --clean --noconfirm kouign-amann-macos.spec
 
 package-deb:
 	mkdir -p ../packages/debian/kouign-amann/usr/local/bin
@@ -83,12 +84,16 @@ package-deb:
 	cp dist/kouign-amann-ui-linux-$(SEMVER_APP) ../packages/debian/kouign-amann/usr/local/bin/kouign-amann-ui
 	dpkg-deb --build ../packages/debian/kouign-amann
 
+# Builds ../packages/macos/kouign-amann-<semver>-arm64.pkg from the bundle made
+# by `make publish-macos`. Signing and notarization are optional:
+#   make package-macos \
+#     SIGN_APP_ID="Developer ID Application: <name> (<team id>)" \
+#     SIGN_PKG_ID="Developer ID Installer: <name> (<team id>)" \
+#     NOTARY_PROFILE=<notarytool keychain profile>
+# Without them the package is built unsigned, with a warning.
 package-macos:
-	# Warning: need to have homebrew installed otherwise /opt/homebrew/bin won't be in path
-	mkdir -p ../packages/macos/kouign-amann
-	cp dist/kouign-amann-macos-$(SEMVER_APP) ../packages/macos/kouign-amann/kouign-amann
-	cp dist/kouign-amann-ui-macos-$(SEMVER_APP) ../packages/macos/kouign-amann/kouign-amann-ui
-	pkgbuild --root ../packages/macos/kouign-amann --identifier com.kouign-amann --version $(SEMVER_APP) --install-location /opt/homebrew/bin ../packages/macos/kouign-amann.pkg
+	SIGN_APP_ID="$(SIGN_APP_ID)" SIGN_PKG_ID="$(SIGN_PKG_ID)" NOTARY_PROFILE="$(NOTARY_PROFILE)" \
+		$(MACOS_PKG_DIR)/build-pkg.sh $(SEMVER_APP) dist/kouign-amann-macos-$(SEMVER_APP) $(MACOS_PKG_DIR)
 
 clean:
 	pipenv --rm

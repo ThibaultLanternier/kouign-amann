@@ -2,5 +2,6 @@
 secrets.env
 *.tgz
 *.spec
+!crawler/kouign-amann-macos.spec
 *.csv
 .DS_Store

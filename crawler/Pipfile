@@ -33,6 +33,7 @@ pyinstaller = ">=6.12"
 pywin32-ctypes = "*"
 pefile = "*"
 httpx = "<1.0"
+macholib = {version = "*", markers = "sys_platform == \"darwin\""}
 
 [requires]
 python_version = "3"
