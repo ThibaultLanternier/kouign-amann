@@ -35,7 +35,7 @@
 
 ## 6. Integration check
 
-- [ ] 6.1 From a clean checkout: `make build-ui`, `make test-unit` and `make style-check` all pass, and with `python server.py` the home page, the heaps list, the heap detail page (with thumbnails and the lightbox) and the picture-list flow all work in the browser at `http://localhost:8000/`
+- [x] 6.1 From a clean checkout: `make build-ui`, `make test-unit` and `make style-check` all pass, and with `python server.py` the home page, the heaps list, the heap detail page (with thumbnails and the lightbox) and the picture-list flow all work in the browser at `http://localhost:8000/`
 
 ## Workflow follow-up
 
