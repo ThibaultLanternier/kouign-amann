@@ -17,9 +17,10 @@ Makefile contains multiple commands :
 - `make style` : will run the linter and fix the style
 - `make style-check` : run linter and mypy in check mode
 - `make build-ui` : builds the UI as a static export and copies it to /crawler/ui_dist (gitignored), needs Node.js and yarn
-- `make publish-linux` / `make publish-macos` : builds the CLI binary
-- `make publish-ui-linux` / `make publish-ui-macos` : builds the `kouign-amann-ui` binary embedding the UI (runs `build-ui`)
-- `make package-deb` / `make package-macos` : builds the installer containing both binaries
+- `make publish-linux` : builds the CLI binary
+- `make publish-ui-linux` : builds the `kouign-amann-ui` binary embedding the UI (runs `build-ui`)
+- `make publish-macos` : builds one PyInstaller onedir bundle (spec: /crawler/kouign-amann-macos.spec) holding both commands and the UI (runs `build-ui`), unsigned
+- `make package-deb` / `make package-macos` : builds the installer containing both commands. `package-macos` runs /packages/macos/build-pkg.sh and optionally signs and notarizes with `SIGN_APP_ID`, `SIGN_PKG_ID` and `NOTARY_PROFILE` (see /crawler/README.md)
 
 ## User Interface
 

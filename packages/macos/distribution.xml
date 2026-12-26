@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  productbuild distribution file for the macOS package.
+  build-pkg.sh replaces @VERSION@ with the package version and @MIN_MACOS@
+  with the highest minimum macOS version found in the bundle's binaries.
+-->
+<installer-gui-script minSpecVersion="2">
+    <title>Kouign-Amann</title>
+    <!-- arm64 only: the installer refuses to run on Intel Macs -->
+    <options customize="never" require-scripts="false" hostArchitectures="arm64"/>
+    <domains enable_localSystem="true"/>
+    <allowed-os-versions>
+        <os-version min="@MIN_MACOS@"/>
+    </allowed-os-versions>
+    <choices-outline>
+        <line choice="default">
+            <line choice="com.kouign-amann"/>
+        </line>
+    </choices-outline>
+    <choice id="default"/>
+    <choice id="com.kouign-amann" visible="false">
+        <pkg-ref id="com.kouign-amann"/>
+    </choice>
+    <pkg-ref id="com.kouign-amann" version="@VERSION@" onConclusion="none">kouign-amann-component.pkg</pkg-ref>
+</installer-gui-script>

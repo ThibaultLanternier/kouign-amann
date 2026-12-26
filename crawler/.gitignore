@@ -7,3 +7,6 @@ dist
 
 # Web UI build copied by `make build-ui`
 ui_dist/
+
+# Local signing settings for `make package-macos SIGN=true`
+signing.env

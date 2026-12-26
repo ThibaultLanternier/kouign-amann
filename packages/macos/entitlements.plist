@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Entitlements for the two executables, signed with the hardened runtime.
+  Empty on purpose: the onedir bundle unpacks nothing at launch and every
+  library is signed with the same Developer ID. Only add an entitlement if a
+  signed build fails to start, and explain why in crawler/README.md.
+-->
+<plist version="1.0">
+<dict/>
+</plist>
