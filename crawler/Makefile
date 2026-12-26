@@ -86,14 +86,32 @@ package-deb:
 
 # Builds ../packages/macos/kouign-amann-<semver>-arm64.pkg from the bundle made
 # by `make publish-macos`. Signing and notarization are optional:
+#   make package-macos SIGN=true
+# loads SIGN_APP_ID, SIGN_PKG_ID and NOTARY_PROFILE from signing.env (copy
+# signing.env.sample, never commit it). They can also be given directly:
 #   make package-macos \
 #     SIGN_APP_ID="Developer ID Application: <name> (<team id>)" \
 #     SIGN_PKG_ID="Developer ID Installer: <name> (<team id>)" \
 #     NOTARY_PROFILE=<notarytool keychain profile>
+# Values given on the command line win over signing.env.
 # Without them the package is built unsigned, with a warning.
+SIGNING_ENV = signing.env
+
 package-macos:
-	SIGN_APP_ID="$(SIGN_APP_ID)" SIGN_PKG_ID="$(SIGN_PKG_ID)" NOTARY_PROFILE="$(NOTARY_PROFILE)" \
-		$(MACOS_PKG_DIR)/build-pkg.sh $(SEMVER_APP) dist/kouign-amann-macos-$(SEMVER_APP) $(MACOS_PKG_DIR)
+	@set -e; \
+	if [ "$(SIGN)" = "true" ]; then \
+		[ -f $(SIGNING_ENV) ] || { echo "error: $(SIGNING_ENV) not found, copy $(SIGNING_ENV).sample and fill it in" >&2; exit 1; }; \
+		echo "==> Loading signing settings from $(SIGNING_ENV)"; \
+		. ./$(SIGNING_ENV); \
+	fi; \
+	SIGN_APP_ID="$(or $(SIGN_APP_ID),$${SIGN_APP_ID:-})"; \
+	SIGN_PKG_ID="$(or $(SIGN_PKG_ID),$${SIGN_PKG_ID:-})"; \
+	NOTARY_PROFILE="$(or $(NOTARY_PROFILE),$${NOTARY_PROFILE:-})"; \
+	if [ "$(SIGN)" = "true" ] && { [ -z "$$SIGN_APP_ID" ] || [ -z "$$SIGN_PKG_ID" ]; }; then \
+		echo "error: SIGN=true needs SIGN_APP_ID and SIGN_PKG_ID in $(SIGNING_ENV)" >&2; exit 1; \
+	fi; \
+	export SIGN_APP_ID SIGN_PKG_ID NOTARY_PROFILE; \
+	$(MACOS_PKG_DIR)/build-pkg.sh $(SEMVER_APP) dist/kouign-amann-macos-$(SEMVER_APP) $(MACOS_PKG_DIR)
 
 clean:
 	pipenv --rm

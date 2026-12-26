@@ -124,6 +124,17 @@ make package-macos \
   NOTARY_PROFILE=kouign-amann-notary
 ```
 
+To avoid typing them each time, copy `signing.env.sample` to `signing.env`
+(gitignored, never commit it), fill it in, and pass `SIGN=true`:
+
+```
+make publish-macos
+make package-macos SIGN=true
+```
+
+`SIGN=true` fails if `signing.env` is missing or lacks `SIGN_APP_ID` or
+`SIGN_PKG_ID`. A variable given on the command line wins over `signing.env`.
+
 Notarization usually takes a few minutes. If Apple rejects the package, the
 script prints the notary log, which lists the files at fault, and leaves no
 package behind.
